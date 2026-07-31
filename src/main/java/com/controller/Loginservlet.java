@@ -1,0 +1,49 @@
+package com.controller;
+
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+
+import java.io.IOException;
+
+import com.DAO.Daoclass;
+import com.Model.LoginDetails;
+
+@WebServlet("/Loginservlet")
+public class Loginservlet extends HttpServlet {
+//	private static final long serialVersionUID = 1L;
+       
+    
+    
+	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+		String username = request.getParameter("username");
+        String password = request.getParameter("password");
+
+        Daoclass dao = new Daoclass();
+        LoginDetails l=new LoginDetails();
+        l.setUsername(username);
+        l.setPassword(password);
+
+        boolean status = dao.validateuser(l);
+
+        if (status) {
+
+            HttpSession session = request.getSession();
+            session.setAttribute("username", username);
+
+            response.sendRedirect("home.jsp");
+
+        } else {
+
+            request.setAttribute("msg", "Invalid Username or Password");
+
+            request.getRequestDispatcher("login.jsp")
+                   .forward(request, response);
+
+        }
+	}
+
+}
